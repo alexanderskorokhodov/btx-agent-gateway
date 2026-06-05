@@ -1,0 +1,27 @@
+services:
+  express-gateway:
+    image: node:22-bookworm-slim
+    working_dir: /workspace
+    command: sh -lc "corepack enable && pnpm install && pnpm --filter @btx-agent-gateway/express-api-gateway dev"
+    environment:
+      BTX_USE_MOCK: "true"
+      BTX_CHALLENGE_DOMAIN: "express-api-gateway.local"
+      BTX_CHALLENGE_TTL_SECONDS: "300"
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/workspace
+
+  fastapi-gateway:
+    image: python:3.12-slim
+    working_dir: /workspace/examples/fastapi-gateway
+    command: sh -lc "pip install --no-cache-dir -r requirements.txt && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      BTX_USE_MOCK: "true"
+      BTX_CHALLENGE_DOMAIN: "fastapi-gateway.local"
+      BTX_CHALLENGE_TTL_SECONDS: "300"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/workspace
