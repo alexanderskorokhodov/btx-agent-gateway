@@ -2,7 +2,7 @@ services:
   express-gateway:
     image: node:22-bookworm-slim
     working_dir: /workspace
-    command: sh -lc "corepack enable && pnpm install && pnpm --filter @btx-agent-gateway/express-api-gateway dev"
+    command: sh -lc "corepack enable && pnpm install --frozen-lockfile && pnpm --filter @btx-agent-gateway/express-api-gateway dev"
     environment:
       BTX_USE_MOCK: "true"
       BTX_CHALLENGE_DOMAIN: "express-api-gateway.local"
@@ -12,6 +12,10 @@ services:
       - "3000:3000"
     volumes:
       - .:/workspace
+      - express-root-node-modules:/workspace/node_modules
+      - express-btx-client-node-modules:/workspace/packages/btx-client-ts/node_modules
+      - express-challenge-middleware-node-modules:/workspace/packages/challenge-middleware/node_modules
+      - express-api-gateway-node-modules:/workspace/examples/express-api-gateway/node_modules
 
   fastapi-gateway:
     image: python:3.12-slim
@@ -25,3 +29,9 @@ services:
       - "8000:8000"
     volumes:
       - .:/workspace
+
+volumes:
+  express-root-node-modules:
+  express-btx-client-node-modules:
+  express-challenge-middleware-node-modules:
+  express-api-gateway-node-modules:

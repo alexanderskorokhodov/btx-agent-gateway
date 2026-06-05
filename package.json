@@ -11,6 +11,7 @@
   },
   "scripts": {
     "build": "pnpm -r --filter './packages/**' build",
+    "benchmark:mock": "pnpm --filter @btx-agent-gateway/express-api-gateway exec node --import tsx ../../scripts/benchmark-mock.ts",
     "typecheck": "pnpm -r typecheck",
     "dev:express": "pnpm --filter @btx-agent-gateway/express-api-gateway dev",
     "test": "pnpm build && node --test tests/*.test.mjs",

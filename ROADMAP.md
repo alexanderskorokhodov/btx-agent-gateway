@@ -1,6 +1,6 @@
-# GitHub Issues Roadmap
+# Roadmap
 
-This file contains ready-to-create issue drafts for the public repository. The roadmap is intentionally engineering-focused and avoids token promotion.
+This file contains ready-to-create issue drafts for the public repository. The roadmap is intentionally engineering-focused, narrow, and non-promotional.
 
 ## Suggested labels
 
@@ -59,7 +59,7 @@ Add an OpenAPI spec for `/btx/challenge`, `/btx/challenge/redeem`, and protected
 
 Acceptance criteria:
 
-- Add `openapi/gateway.yaml`.
+- Add `examples/openapi.yaml`.
 - Include request and response schemas.
 - Include error responses.
 - Link from README and integration guide.
@@ -238,22 +238,6 @@ Document where BTX Service Challenges could complement API keys, OAuth, mTLS, ra
 
 Acceptance criteria:
 
-- Include comparison table.
-- Avoid claiming replacement of authentication.
-- Identify suitable and unsuitable use cases.
-
-### Issue: Add reverse proxy gateway mode
-
-Labels: `area: middleware`, `type: implementation`
-
-Body:
-
-Add a standalone reverse proxy that protects upstream APIs without requiring application code changes.
-
-Acceptance criteria:
-
-- Configurable upstream target.
-- Protected path matching.
-- Challenge route.
-- Proof verification before proxying.
-- Docker example.
+- Compare cost and operational tradeoffs.
+- Describe security boundaries that BTX does not replace.
+- Keep the discussion factual and bounded by tested behavior.

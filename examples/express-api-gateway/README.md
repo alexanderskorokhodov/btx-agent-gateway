@@ -19,6 +19,8 @@ pnpm --filter @btx-agent-gateway/express-api-gateway dev
 - `POST /btx/challenge/redeem`
 - `GET /protected/demo`
 
+Machine-readable route spec: [../openapi.yaml](../openapi.yaml)
+
 ## Local Flow
 
 Request a challenge:

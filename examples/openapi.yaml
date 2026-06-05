@@ -1,0 +1,487 @@
+openapi: 3.1.0
+info:
+  title: BTX Agent Gateway Example Routes
+  version: 0.1.0-experimental
+  description: >
+    Machine-readable summary of the public route shape used by the example
+    gateways. The Express and FastAPI examples share the same route names but
+    return slightly different response envelopes in a few places.
+  license:
+    name: MIT
+servers:
+  - url: http://localhost:3000
+    description: Express example
+  - url: http://localhost:8000
+    description: FastAPI example
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Gateway health
+      description: Returns gateway status and the configured BTX mode.
+      responses:
+        "200":
+          description: Gateway health payload.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/CamelCaseHealthResponse"
+                  - $ref: "#/components/schemas/SnakeCaseHealthResponse"
+              examples:
+                express:
+                  value:
+                    ok: true
+                    service: express-api-gateway
+                    btxMode: mock
+                    btxChallengeDomain: express-api-gateway.local
+                    btxChallengeTtlSeconds: 300
+                fastapi:
+                  value:
+                    ok: true
+                    service: fastapi-gateway
+                    btx_mode: mock
+                    challenge_domain: fastapi-gateway.local
+                    challenge_ttl_seconds: 300
+  /btx/health:
+    get:
+      tags:
+        - Health
+      summary: BTX adapter health
+      description: Returns adapter health or BTX difficulty health, depending on the example runtime.
+      responses:
+        "200":
+          description: BTX adapter health payload.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/DifficultyHealthResponse"
+                  - $ref: "#/components/schemas/RpcHealthResponse"
+              examples:
+                express:
+                  value:
+                    ok: true
+                    healthy: true
+                    status: mock
+                    difficulty:
+                      matrixSize: 2
+                      modulus: 997
+                    metadata:
+                      mode: mock
+                      activeChallenges: 0
+                fastapi:
+                  value:
+                    ok: true
+                    rpc_url: mock://local
+                    method: mock
+                    result:
+                      mode: mock
+                      matrixSize: 2
+                      modulus: 997
+  /btx/challenge:
+    post:
+      tags:
+        - Challenge
+      summary: Issue a challenge
+      description: Issues a MatMul challenge in mock mode or through a BTX adapter.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChallengeCreateRequest"
+            example:
+              subject: agent:demo
+              action: protected-demo
+      responses:
+        "201":
+          description: Challenge issued.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChallengeResponse"
+              examples:
+                default:
+                  value:
+                    challengeId: mock-1717560000000-1
+                    algorithm: matmul-v0
+                    matrixA:
+                      - [8, 9]
+                      - [10, 11]
+                    matrixB:
+                      - [25, 26]
+                      - [27, 28]
+                    domain: express-api-gateway.local
+                    modulus: 997
+                    expiresAt: "2026-06-05T12:10:00.000Z"
+                    ttlSeconds: 300
+                    difficulty: mock-2x2
+                    metadata:
+                      mode: mock
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "413":
+          $ref: "#/components/responses/ErrorResponse"
+        "503":
+          $ref: "#/components/responses/ErrorResponse"
+  /btx/challenge/redeem:
+    post:
+      tags:
+        - Challenge
+      summary: Redeem a solved challenge
+      description: Redeems a solved challenge using either a direct proof object or a wrapped proof payload.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChallengeRedeemRequest"
+            example:
+              challengeId: mock-1717560000000-1
+              result:
+                - [610, 628]
+                - [710, 732]
+              solver: local-demo
+      responses:
+        "200":
+          description: Proof accepted and redeemed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChallengeRedemptionResponse"
+              examples:
+                default:
+                  value:
+                    ok: true
+                    challengeId: mock-1717560000000-1
+                    redeemedAt: "2026-06-05T12:01:00.000Z"
+                    status: redeemed
+                    metadata:
+                      mode: mock
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "401":
+          $ref: "#/components/responses/ErrorResponse"
+        "403":
+          $ref: "#/components/responses/ErrorResponse"
+        "409":
+          $ref: "#/components/responses/ErrorResponse"
+        "503":
+          $ref: "#/components/responses/ErrorResponse"
+  /protected/demo:
+    get:
+      tags:
+        - Protected
+      summary: Protected demo route
+      description: Access requires an `x-btx-proof` header containing raw JSON or base64url-encoded JSON proof.
+      parameters:
+        - name: x-btx-proof
+          in: header
+          required: true
+          schema:
+            type: string
+          description: JSON or base64url-encoded JSON proof envelope.
+      responses:
+        "200":
+          description: Protected route accepted the proof.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProtectedDemoResponse"
+              examples:
+                express:
+                  value:
+                    ok: true
+                    message: BTX proof accepted
+                    acceptedAt: "2026-06-05T12:01:00.000Z"
+                    btx:
+                      proof:
+                        challengeId: mock-1717560000000-1
+                        domain: express-api-gateway.local
+                        result:
+                          - [610, 628]
+                          - [710, 732]
+                        solver: local-demo
+                      decision:
+                        ok: true
+                        challengeId: mock-1717560000000-1
+                        redeemedAt: "2026-06-05T12:01:00.000Z"
+                        status: redeemed
+                        metadata:
+                          mode: mock
+                fastapi:
+                  value:
+                    ok: true
+                    message: BTX proof accepted; protected work would run here.
+                    btx:
+                      ok: true
+                      challengeId: mock-1717560000000-1
+                      redeemedAt: "2026-06-05T12:01:00.000Z"
+                      metadata:
+                        mode: mock
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "401":
+          $ref: "#/components/responses/ErrorResponse"
+        "403":
+          $ref: "#/components/responses/ErrorResponse"
+        "409":
+          $ref: "#/components/responses/ErrorResponse"
+        "503":
+          $ref: "#/components/responses/ErrorResponse"
+components:
+  responses:
+    ErrorResponse:
+      description: Error payload shared by the example gateways.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    CamelCaseHealthResponse:
+      type: object
+      required:
+        - ok
+        - service
+        - btxMode
+        - btxChallengeDomain
+        - btxChallengeTtlSeconds
+      properties:
+        ok:
+          type: boolean
+        service:
+          type: string
+        btxMode:
+          type: string
+          enum:
+            - mock
+            - rpc
+        btxChallengeDomain:
+          type: string
+        btxChallengeTtlSeconds:
+          type: integer
+          minimum: 1
+    SnakeCaseHealthResponse:
+      type: object
+      required:
+        - ok
+        - service
+        - btx_mode
+        - challenge_domain
+        - challenge_ttl_seconds
+      properties:
+        ok:
+          type: boolean
+        service:
+          type: string
+        btx_mode:
+          type: string
+          enum:
+            - mock
+            - rpc
+        challenge_domain:
+          type: string
+        challenge_ttl_seconds:
+          type: integer
+          minimum: 1
+    DifficultyHealthResponse:
+      type: object
+      required:
+        - ok
+      properties:
+        ok:
+          type: boolean
+        healthy:
+          type: boolean
+        status:
+          type: string
+        difficulty:
+          anyOf:
+            - type: string
+            - type: number
+            - type: object
+              additionalProperties: true
+        message:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+    RpcHealthResponse:
+      type: object
+      required:
+        - ok
+        - rpc_url
+        - method
+        - result
+      properties:
+        ok:
+          type: boolean
+        rpc_url:
+          type: string
+        method:
+          type: string
+        result:
+          type: object
+          additionalProperties: true
+    ChallengeCreateRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+        action:
+          type: string
+          default: protected-demo
+        difficulty:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+    Matrix:
+      type: array
+      items:
+        type: array
+        items:
+          type: integer
+    ChallengeResponse:
+      type: object
+      required:
+        - challengeId
+        - algorithm
+        - matrixA
+        - matrixB
+      properties:
+        challengeId:
+          type: string
+        algorithm:
+          type: string
+        matrixA:
+          $ref: "#/components/schemas/Matrix"
+        matrixB:
+          $ref: "#/components/schemas/Matrix"
+        domain:
+          type: string
+        modulus:
+          type: integer
+        expiresAt:
+          type: string
+          format: date-time
+        ttlSeconds:
+          type: integer
+          minimum: 1
+        difficulty:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+    ChallengeRedeemRequest:
+      type: object
+      required:
+        - challengeId
+      properties:
+        challengeId:
+          type: string
+          minLength: 1
+        result:
+          $ref: "#/components/schemas/Matrix"
+        proof:
+          type: object
+          additionalProperties: true
+        solver:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+      oneOf:
+        - required:
+            - result
+        - required:
+            - proof
+    Proof:
+      type: object
+      required:
+        - challengeId
+        - result
+      properties:
+        challengeId:
+          type: string
+        domain:
+          type: string
+        result:
+          $ref: "#/components/schemas/Matrix"
+        solver:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+    ChallengeRedemptionResponse:
+      type: object
+      required:
+        - ok
+        - challengeId
+      properties:
+        ok:
+          type: boolean
+        challengeId:
+          type: string
+        redeemedAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+        reason:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+    ProtectedRouteEnvelope:
+      type: object
+      required:
+        - proof
+        - decision
+      properties:
+        proof:
+          $ref: "#/components/schemas/Proof"
+        decision:
+          $ref: "#/components/schemas/ChallengeRedemptionResponse"
+    ProtectedDemoResponse:
+      type: object
+      required:
+        - ok
+        - message
+        - btx
+      properties:
+        ok:
+          type: boolean
+        message:
+          type: string
+        acceptedAt:
+          type: string
+          format: date-time
+        btx:
+          oneOf:
+            - $ref: "#/components/schemas/ProtectedRouteEnvelope"
+            - $ref: "#/components/schemas/ChallengeRedemptionResponse"
+    ErrorResponse:
+      type: object
+      required:
+        - ok
+        - code
+        - message
+      properties:
+        ok:
+          type: boolean
+          enum:
+            - false
+        code:
+          type: string
+        message:
+          type: string
+        challengeId:
+          type: string
+        reason:
+          type: string
+        status:
+          type: string

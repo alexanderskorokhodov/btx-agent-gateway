@@ -20,6 +20,8 @@ GET  /protected/demo
 
 Protected routes expect proof in the `x-btx-proof` header as base64url-encoded JSON.
 
+See [examples/openapi.yaml](../examples/openapi.yaml) for a machine-readable summary of the standard routes.
+
 ## Run the Express Example
 
 From the repository root:

@@ -1,23 +1,39 @@
 # btx-agent-gateway
 
+[![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](ROADMAP.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.5%2B-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 20+](https://img.shields.io/badge/Node-20%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![CI](https://github.com/alexanderskorokhodov/btx-agent-gateway/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/alexanderskorokhodov/btx-agent-gateway/actions/workflows/ci.yml)
+
 BTX Agent Gateway is an experimental developer toolkit for testing MatMul-based service challenges as an access-control primitive for AI agents and API infrastructure.
 
-This repository treats BTX as experimental infrastructure. It does not promote a token, does not make production-readiness claims, and does not provide investment advice.
+This repository is intentionally narrow. It does not promote a token, does not make production-readiness claims, and does not provide investment advice.
 
-## What This Project Tests
+Release notes are in [CHANGELOG.md](CHANGELOG.md). Planned public work is in [ROADMAP.md](ROADMAP.md).
 
-The core question is narrow:
+## What Works Today
 
-Can a MatMul-based service challenge be used as a practical gate before a client, AI agent, or automated system is allowed to call a protected API?
+- `BtxRpcClient` provides a configurable TypeScript JSON-RPC client for a BTX node or compatible adapter.
+- `MockBtxRpcClient` provides an in-memory local mock for development without a live BTX node.
+- `createBtxChallengeRouter` exposes the standard challenge routes for Express.
+- `createBtxChallengeMiddleware` protects Express routes with proof redemption.
+- The Express example runs the standard routes in mock mode by default.
+- The FastAPI example exposes the same route names for local integration testing.
+- `examples/openapi.yaml` documents the public route shape in a machine-readable form.
+- The repository includes integration notes, risk notes, benchmark planning, and a public roadmap.
 
-The current implementation provides:
+## What Is Not Implemented
 
-- `BtxRpcClient`: configurable JSON-RPC client for a BTX node or compatible adapter.
-- `MockBtxRpcClient`: in-memory local mock for development without a live BTX node.
-- `createBtxChallengeRouter`: Express router for challenge health, issuance, and redemption.
-- `createBtxChallengeMiddleware`: Express middleware for protected routes.
-- Express and FastAPI examples with the same route shape.
-- Architecture notes, risk notes, benchmark plan, and BTX RPC assumption notes.
+- Shared replay protection across multiple gateway processes or instances.
+- Production authentication, authorization, or rate limiting around protected endpoints.
+- Live BTX compatibility guarantees beyond the documented assumptions.
+- Request binding beyond the current challenge envelope and proof payload fields.
+- Failure-policy controls for fail-open, fail-closed, or degraded behavior.
+- Any investment, token, or mining claims.
+- Any claim that BTX Service Challenges are ready for critical infrastructure.
+
+Planned follow-up work is tracked in [ROADMAP.md](ROADMAP.md).
 
 ## Standard Routes
 
@@ -31,7 +47,9 @@ POST /btx/challenge/redeem
 GET  /protected/demo
 ```
 
-`/protected/demo` expects an `x-btx-proof` header containing base64url-encoded JSON proof.
+`/protected/demo` expects an `x-btx-proof` header containing base64url-encoded JSON proof, or raw JSON in the Express example.
+
+See [examples/openapi.yaml](examples/openapi.yaml) for the machine-readable route summary.
 
 ## Quick Start
 
@@ -83,23 +101,37 @@ EOF
 
 Expected result: the protected response contains `"ok": true`.
 
+## Docker Compose
+
+Start both examples in mock mode from a clean clone:
+
+```bash
+docker compose up
+```
+
+Express listens on `http://localhost:3000` and FastAPI listens on `http://localhost:8000`.
+
 ## Repository Layout
 
 ```text
 .
+├── CHANGELOG.md
+├── ROADMAP.md
 ├── docs/
 │   ├── architecture.md
 │   ├── benchmark-plan.md
 │   ├── btx-rpc-assumptions.md
 │   ├── integration-guide.md
-│   ├── github-issues-roadmap.md
 │   └── risk-notes.md
 ├── examples/
+│   ├── openapi.yaml
 │   ├── express-api-gateway/
 │   └── fastapi-gateway/
 ├── packages/
 │   ├── btx-client-ts/
 │   └── challenge-middleware/
+├── scripts/
+│   └── benchmark-mock.ts
 └── tests/
 ```
 
@@ -139,25 +171,6 @@ sequenceDiagram
     API-->>Client: Protected response
 ```
 
-## Scope
-
-Included:
-
-- Challenge issuance flow.
-- Proof redemption flow.
-- Express middleware and router.
-- FastAPI example.
-- Mock MatMul challenge mode.
-- Documentation for integration, assumptions, risks, and roadmap.
-
-Not included:
-
-- Token price discussion.
-- Mining logic.
-- Investment claims.
-- Production authentication guarantees.
-- A claim that BTX Service Challenges are mature enough for critical infrastructure.
-
 ## Project Status
 
 Status: experimental engineering research.
@@ -169,6 +182,7 @@ Use this repository to evaluate protocol shape, integration ergonomics, security
 ```bash
 pnpm typecheck
 pnpm test
+pnpm benchmark:mock
 python3 -m compileall -q examples/fastapi-gateway/app
 ```
 

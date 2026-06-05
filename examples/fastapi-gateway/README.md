@@ -22,6 +22,8 @@ uvicorn app.main:app --reload --port 8000
 - `POST /btx/challenge/redeem`
 - `GET /protected/demo`
 
+Machine-readable route spec: [../openapi.yaml](../openapi.yaml)
+
 ## Local Flow
 
 Request a challenge:
