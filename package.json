@@ -1,0 +1,19 @@
+{
+  "name": "btx-agent-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Unofficial developer toolkit for testing BTX MatMul Service Challenges as an API access-control layer for AI agents.",
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter './packages/**' build",
+    "typecheck": "pnpm -r typecheck",
+    "dev:express": "pnpm --filter @btx-agent-gateway/express-api-gateway dev",
+    "test": "pnpm build && node --test tests/*.test.mjs",
+    "test:python": "python3 -m compileall -q examples/fastapi-gateway/app"
+  }
+}
